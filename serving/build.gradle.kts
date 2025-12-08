@@ -21,6 +21,7 @@ dependencies {
     //noinspection GradlePackageUpdate
     implementation(libs.commons.cli)
     implementation(project(":prometheus"))
+    implementation(project(":translators:torchscript-translator"))
 
     runtimeOnly(libs.apache.log4j.slf4j)
     runtimeOnly(libs.disruptor)
@@ -40,6 +41,12 @@ dependencies {
     }
     testImplementation(libs.mockito.core)
 }
+
+//sourceSets {
+//    val main by getting {
+//        java.srcDir("/Users/vidhanarya/Desktop/Projects/inference_server/TorchScriptTranslator/src/main/java")
+//    }
+//}
 
 tasks {
     jar {

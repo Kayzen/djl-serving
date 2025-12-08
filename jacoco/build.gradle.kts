@@ -25,6 +25,12 @@ dependencies {
 }
 
 tasks {
+    configureEach {
+        if (name == "aggregateCodeCoverageReportResults") {
+            enabled = false
+        }
+    }
+
     reporting {
         @Suppress("UnstableApiUsage")
         reports {
