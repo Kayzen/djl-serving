@@ -2,6 +2,7 @@ package io.kayzen.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -22,9 +23,11 @@ public class InferenceMessage {
   public static class CampaignRequestData {
 
     // campaign Id
+    @JsonProperty("id")
     private final int id;
     // campaign features
     @JsonInclude(Include.NON_NULL)
+    @JsonProperty("features")
     private final Map<String, Float> features;
   }
 
@@ -33,6 +36,7 @@ public class InferenceMessage {
   @Getter
   @ToString
   public static class InferenceRequest {
+    @JsonProperty("campaigns")
     private final List<CampaignRequestData> campaigns;
   }
 

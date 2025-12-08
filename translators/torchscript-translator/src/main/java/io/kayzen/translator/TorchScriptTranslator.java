@@ -10,7 +10,8 @@ import ai.djl.ndarray.types.Shape;
 import ai.djl.translate.Batchifier;
 import ai.djl.translate.ServingTranslator;
 import ai.djl.translate.TranslatorContext;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import io.kayzen.model.InferenceMessage.CampaignRequestData;
 import io.kayzen.model.InferenceMessage.CampaignResponseData;
 import io.kayzen.model.InferenceMessage.InferenceRequest;
@@ -23,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import io.kayzen.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +34,7 @@ public class TorchScriptTranslator implements ServingTranslator, AutoCloseable {
   private static final String TORCH_SCRIPT_OUTPUT_KEY = "y_pred";
 
   private static final Logger logger = LoggerFactory.getLogger(TorchScriptTranslator.class);
+  private static final Gson gson = new GsonBuilder().create();
   private final List<PooledByteBuffer> recyclablePooledBuffers = new ArrayList<>();
   private int lastCampaignId = -1;
 
@@ -50,7 +51,7 @@ public class TorchScriptTranslator implements ServingTranslator, AutoCloseable {
   @Override
   public NDList processInput(TranslatorContext ctx, Input input) throws Exception {
     String body = input.getAsString(0);
-    final InferenceRequest inferenceRequest = Util.objectMapper.readValue(body, InferenceRequest.class);
+    final InferenceRequest inferenceRequest = gson.fromJson(body, InferenceRequest.class);
     if (inferenceRequest == null) {
       throw new IllegalArgumentException("Invalid JSON payload: " + body);
     }
@@ -90,11 +91,11 @@ public class TorchScriptTranslator implements ServingTranslator, AutoCloseable {
   }
 
   @Override
-  public Output processOutput(TranslatorContext ctx, NDList list) throws JsonProcessingException {
+  public Output processOutput(TranslatorContext ctx, NDList list) {
     float cpi = list.get(TORCH_SCRIPT_OUTPUT_KEY).getFloat();
     CampaignResponseData campaignResponseData = new CampaignResponseData(lastCampaignId, cpi);
     InferenceResponse inferenceResponse = new InferenceResponse(List.of(campaignResponseData));
-    String responseBody = Util.objectMapper.writeValueAsString(inferenceResponse);
+    String responseBody = gson.toJson(inferenceResponse);
 
     Output out = new Output();
     out.add(responseBody.getBytes(StandardCharsets.UTF_8));
